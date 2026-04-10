@@ -1,0 +1,20 @@
+{
+  "name": "lea-record-shop",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": ["packages/*", "services/*"],
+  "scripts": {
+    "dev": "npm run build -w @lea-record-shop/database && concurrently -n catalog,customers,orders -c blue,green,yellow \"npm run dev -w @lea-record-shop/catalog\" \"npm run dev -w @lea-record-shop/customers\" \"npm run dev -w @lea-record-shop/orders\"",
+    "build": "npm run build -w @lea-record-shop/database && npm run build --workspaces --if-present",
+    "db:generate": "npm run db:generate -w @lea-record-shop/database",
+    "db:migrate": "npm run db:migrate -w @lea-record-shop/database",
+    "db:migrate:dev": "npm run db:migrate:dev -w @lea-record-shop/database",
+    "db:seed": "npm run db:seed -w @lea-record-shop/database",
+    "test": "npm test --workspaces --if-present",
+    "test:coverage": "npm run test:coverage --workspaces --if-present"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "typescript": "^5.3.3"
+  }
+}

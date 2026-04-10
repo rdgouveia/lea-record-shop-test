@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Disk {
+  id          String   @id @default(uuid())
+  name        String
+  artist      String
+  releaseYear Int      @map("release_year")
+  style       String
+  quantity    Int      @default(0)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  orders      Order[]
+
+  @@unique([name, artist])
+  @@map("disks")
+}
+
+model Customer {
+  id        String   @id @default(uuid())
+  document  String   @unique
+  fullName  String   @map("full_name")
+  birthDate DateTime @map("birth_date")
+  email     String   @unique
+  phone     String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  orders    Order[]
+
+  @@map("customers")
+}
+
+model Order {
+  id         String      @id @default(uuid())
+  customerId String      @map("customer_id")
+  diskId     String      @map("disk_id")
+  quantity   Int
+  status     OrderStatus @default(PENDING)
+  orderedAt  DateTime    @default(now()) @map("ordered_at")
+  customer   Customer    @relation(fields: [customerId], references: [id])
+  disk       Disk        @relation(fields: [diskId], references: [id])
+
+  @@map("orders")
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  FAILED
+}
